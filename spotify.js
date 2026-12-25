@@ -38,26 +38,36 @@ const playList=uri=>cmd("play","PUT",{context_uri:uri});
 const link=u=>{const [,type,id]=u.split(":");return "https://open.spotify.com/"+type+"/"+id};
 function open_(p,text,url){const a=el("a",text,p);a.href=url;a.target="_blank";a.rel="noopener";a.style.cssText="display:block;color:var(--acc);padding:10px 0"}
 function pickList(p,label,value,set){const s=el("select",null,el("label",label,p));el("option","None",s).value="";lists.forEach(l=>el("option",l.name,s).value=l.uri);s.value=value||"";s.onchange=()=>set(s.value)}
+let mood="",connecting=false,seenAt=0,shown="";
+const art=(p,src,cls)=>{const i=el(src?"img":"i",null,p);if(src){i.src=src;i.alt=""}if(cls)i.className=cls;return i};
+const clock=ms=>Math.floor(ms/60000)+":"+String(Math.floor(ms/1000)%60).padStart(2,"0");
+function tick(){const t=playing?.item,p=box.querySelector("progress");if(!t||!p)return;const at=Math.min(t.duration_ms||0,(playing.progress_ms||0)+(playing.is_playing?Date.now()-seenAt:0));p.max=t.duration_ms||1;p.value=at;box.querySelector(".time").textContent=clock(at)+" / "+clock(t.duration_ms||0)}
+setInterval(tick,1000);
 function draw(){
  box.hidden=!["Home","Guide","Today"].includes(tab);
  if(box.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))return;
- const m=music(),on=!!ls("sp"),t=playing?.item,was=box.querySelector("details")?.open;box.textContent="";
- el("summary","🎵 "+(t?(playing.is_playing?"Playing: ":"Paused: ")+t.name:on?"Spotify: nothing confirmed playing":"Connect Spotify"),box);
- if(msg)el("small",msg,box);
- if(!on){const i=el("input",null,el("label","Spotify Client ID",box));i.value=m.id;i.onchange=()=>{m.id=i.value.trim();keep(m)};el("small","Redirect URI: "+REDIRECT,box);el("small","Needs Spotify Premium. Sign-in happens on Spotify’s own page.",box);
-  el("button","Connect Spotify",box).onclick=()=>{m.id=i.value.trim();keep(m);/^[a-f0-9]{32}$/i.test(m.id)&&navigator.onLine?connect():toast("Needs internet and a 32-character Client ID")};return}
- if(t){const r=el("div",null,box);r.className="row";const art=t.album?.images?.at(-1)?.url;if(art){const im=el("img",null,r);im.src=art;im.alt="Album cover";im.width=im.height=64}
-  el("div",t.name+" · "+(t.artists||[]).map(a=>a.name).join(", ")+" · "+(t.album?.name||""),r);open_(box,"Open song in Spotify",t.external_urls.spotify)}
- const c=el("div",null,box);c.className="row";
- [["⏮","Previous",()=>cmd("previous","POST")],[playing?.is_playing?"⏸":"▶",playing?.is_playing?"Pause":"Play",()=>cmd(playing?.is_playing?"pause":"play","PUT")],["⏭","Next",()=>cmd("next","POST")],["↻","Refresh",refresh]].forEach(([x,l,f])=>{const b=el("button",x,c);b.setAttribute("aria-label",l);b.onclick=f});
- pickList(box,"Workout playlist (tap ▶ Start below)",m.fav,v=>{m.fav=v;keep(m);draw()});
+ if(playing&&playing!==shown){shown=playing;seenAt=Date.now()}
+ const m=music(),on=!!ls("sp"),t=playing?.item,open=[...box.querySelectorAll("details")].map(d=>d.open),x=box.querySelector(".shelf")?.scrollLeft||0;box.textContent="";
+ const s=el("summary",null,box);if(t)art(s,t.album?.images?.at(-1)?.url);el("span",connecting?"Connecting to Spotify…":t?(playing.is_playing?"Playing: ":"Paused: ")+t.name:on?"♫ Music: nothing playing":"♫ Connect Spotify",s);
+ if(msg){const e=el("p",msg,box);e.setAttribute("role","alert")}
+ if(!on){el("p","Control your own Spotify from your workout. Premium is needed, and you sign in on Spotify’s page.",box);const i=el("input",null,el("label","Spotify Client ID",box));i.value=m.id;i.onchange=()=>{m.id=i.value.trim();keep(m)};el("small","Redirect URI: "+REDIRECT,box);
+  const b=el("button",connecting?"Connecting…":"Connect Spotify",box);b.disabled=connecting;b.onclick=()=>{m.id=i.value.trim();keep(m);/^[a-f0-9]{32}$/i.test(m.id)&&navigator.onLine?connect():toast("Needs internet and a 32-character Client ID")};return}
+ if(t){art(box,t.album?.images?.[0]?.url,"art");el("div",t.name,box).className="title";el("span",(t.artists||[]).map(a=>a.name).join(", "),box).className="mid";el("progress",null,box);el("small","",box).className="time mid"}
+ else el("p","Start any song in Spotify, then control it here.",box).className="mid";
+ el("small",playing?.device?"On "+playing.device.name:navigator.onLine?"Connected · no active device":"Offline",box).className="mid";
+ const c=el("div",null,box);c.className="ctl";
+ [["⏮","Previous",()=>cmd("previous","POST")],[playing?.is_playing?"⏸":"▶",playing?.is_playing?"Pause":"Play",()=>cmd(playing?.is_playing?"pause":"play","PUT")],["⏭","Next",()=>cmd("next","POST")]].forEach(([g,l,f],k)=>{const b=el("button",g,c);b.setAttribute("aria-label",l);if(k===1)b.className="main";b.onclick=f});
+ if(t)open_(box,"Open song in Spotify",t.external_urls.spotify);else open_(box,"Open Spotify","https://open.spotify.com/");
+ el("h2","Your playlists",box);const shelf=el("div",null,box);shelf.className="shelf";
+ lists.forEach(l=>{const b=el("button",null,shelf);art(b,l.images?.[0]?.url);el("span",l.name,b);b.setAttribute("aria-pressed",m.fav===l.uri);b.onclick=()=>{m.fav=l.uri;keep(m);draw()}});shelf.scrollLeft=x;
  if(m.fav){el("button","▶ Start workout playlist",box).onclick=()=>playList(m.fav);open_(box,"Open playlist in Spotify",link(m.fav))}
- const d=el("details",null,box);d.open=!!was;el("summary","Automation and moods",d);
- const l=el("label",null,d),ck=el("input",null,l);ck.type="checkbox";ck.style.width="auto";ck.checked=m.auto;l.append(" Switch playlists by workout stage (only while music is already playing)");ck.onchange=()=>{m.auto=ck.checked;keep(m)};
+ const md=el("details",null,box);md.open=!!open[0];el("summary","Her Mode moods",md);const g=el("div",null,md);g.className="moods";
+ MOODS.forEach(n=>{const b=el("button",n,g);b.setAttribute("aria-pressed",mood===n);b.onclick=()=>{mood=n;draw()}});
+ if(mood){pickList(md,"Playlist for “"+mood+"”",m.moods[mood],v=>{m.moods[mood]=v;keep(m);draw()});if(m.moods[mood])el("button","▶ Play "+mood,md).onclick=()=>playList(m.moods[mood])}
+ const d=el("details",null,box);d.open=!!open[1];el("summary","Automatic switching",d);
+ const l=el("label",null,d),ck=el("input",null,l);ck.type="checkbox";ck.style.width="auto";ck.checked=m.auto;l.append(" Switch by workout stage, only while music plays");ck.onchange=()=>{m.auto=ck.checked;keep(m)};
  for(const k in STAGES)pickList(d,STAGES[k],m.map[k],v=>{m.map[k]=v;keep(m)});
- el("h2","Her Mode moods",d);
- MOODS.forEach(n=>{pickList(d,n,m.moods[n],v=>{m.moods[n]=v;keep(m);draw()});if(m.moods[n])el("button","▶ "+n,d).onclick=()=>playList(m.moods[n])});
- el("button","Disconnect Spotify",box).onclick=()=>disconnect("Disconnected. You can also remove the app in your Spotify account settings.");
+ el("button","↻ Refresh",box).onclick=refresh;el("button","Disconnect Spotify",box).onclick=()=>disconnect("Disconnected.");tick();
 }
 /* at most one automatic switch per 3 minutes, never starts silent music */
 async function stage(k){
@@ -73,9 +83,9 @@ setInterval(()=>{if(!document.hidden&&ls("sp")&&(box.open||music().auto))refresh
 box.ontoggle=()=>{if(box.open)refresh()};
 (async()=>{
  const q=new URLSearchParams(location.search),p=ls("pkce");
- if(q.has("code")||q.has("error")){HIST.replaceState(null,"",REDIRECT);
+ if(q.has("code")||q.has("error")){HIST.replaceState(null,"",REDIRECT);connecting=true;draw();
   if(q.get("code")&&p&&q.get("state")===p.state)try{await token({grant_type:"authorization_code",code:q.get("code"),redirect_uri:REDIRECT,code_verifier:p.v});toast("Spotify connected")}catch(e){msg="Connection failed: "+e.message}
-  else msg="Spotify sign-in was cancelled or didn’t match. Try again.";ls("pkce",null)}
+  else msg="Spotify sign-in was cancelled or didn’t match. Try again.";connecting=false;ls("pkce",null)}
  if(ls("sp"))try{lists=(await api("me/playlists?limit=50")).items.filter(Boolean)}catch(e){msg=e.message}
  refresh();
 })();

@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5a36c9"><link rel="icon" href="icons/192.png">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0c0e11"><link rel="icon" href="icons/192.png">
 <title>Bar &amp; Band log</title>
 <meta name="claude:search" content="A workout tracker for a three-day calisthenics plan. Log sets, body weight, notes and a photo for each session, then see history and progress charts.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -61,6 +61,47 @@ body.resting #toast{bottom:160px}
 #music img{width:72px;height:72px;border-radius:10px}#music>.row button{font-size:1.3rem}
 body.resting main{padding-bottom:190px}body.resting[data-tab=Today] #save{bottom:154px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style id="v7">
+:root,:root:not([data-theme=light]),:root[data-theme=dark]{--bg:#f3f2ec;--card:#fff;--ink:#15171a;--mute:#666b73;--line:#e4e2da;--acc:#4a6b00;--on:#fff;--soft:#eceae2}
+@media(prefers-color-scheme:dark){:root,:root:not([data-theme=light]){--bg:#0c0e11;--card:#171a1f;--ink:#f4f5f0;--mute:#9298a1;--line:#252a31;--acc:#c6f24e;--on:#12160a;--soft:#20242b}}
+body{font-size:16px}h1{font:700 1rem "Barlow Condensed",sans-serif;letter-spacing:.18em;color:var(--mute)}
+h2{font:700 1.45rem "Barlow Condensed",sans-serif;margin:28px 0 10px}
+.ex,article,.tiles article{border:0;border-radius:22px;padding:18px}
+button,input,select,textarea{border:0;background:var(--soft);border-radius:14px}
+input,select,textarea{box-shadow:inset 0 0 0 1px var(--line)}
+#save,button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:536px;margin:auto;border:0;border-radius:26px;padding:6px;box-shadow:0 8px 30px #0005}
+nav button{font-size:.72rem;border-radius:18px}nav button[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+nav button:nth-child(3){order:2}nav button:nth-child(2){order:3;background:var(--acc)!important;color:var(--on)!important;margin-top:-18px;box-shadow:0 0 0 5px var(--bg)}nav button:nth-child(n+4){order:4}
+.today{padding:6px 2px}.today small{font-size:.95rem}.today b{display:block;font:700 3.1rem/1 "Barlow Condensed",sans-serif;margin:6px 0}
+.today #save{min-height:60px;font-size:1.1rem;border-radius:20px;margin-top:14px}
+.pulse{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center;background:var(--card);border-radius:26px;padding:18px;margin:18px 0}
+.ring{position:relative;text-align:center}.ring svg{width:120px;height:120px;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:11;stroke:var(--soft)}.ring circle+circle{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .6s}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;font-size:.75rem;color:var(--mute)}.ring b,.stats b{font:700 2.2rem/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.week{gap:3px;margin:0}.week i{height:26px;line-height:26px;border:0;background:var(--soft);border-radius:50%;width:26px;margin:4px auto 0;font-size:.75rem}.week i.plan{box-shadow:inset 0 0 0 1.5px var(--acc);border:0}.week i.done{background:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:6px 2px}.stats span{color:var(--mute);font-size:.8rem;display:block}
+.spark{display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:14px}.spark i{flex:1;background:var(--soft);border-radius:6px;min-height:4px}.spark i:last-child{background:var(--acc)}
+.list details.ex,.list>article{margin:0;border-radius:0;background:var(--card);border-bottom:1px solid var(--line)}.list{border-radius:22px;overflow:hidden}
+body[data-tab=Guide] #view h2{font-size:2.1rem;line-height:1;margin:6px 0}body[data-tab=Guide] #view p{margin:2px 0}
+body[data-tab=Guide] .chips{gap:4px;overflow:visible}body[data-tab=Guide] .chips button{flex:1;min-width:0;padding:0;font-size:0;height:40px;min-height:40px;background:linear-gradient(var(--soft),var(--soft)) center/100% 6px no-repeat}
+body[data-tab=Guide] .chips .done{background-image:linear-gradient(var(--acc),var(--acc))}body[data-tab=Guide] .chips [aria-pressed=true]{background-image:linear-gradient(var(--ink),var(--ink))}
+body[data-tab=Guide] #view>progress{display:none}
+.demo{display:block;background:var(--card);border-radius:26px;padding:10px}.demo svg{width:100%;height:190px;background:none}.demo svg path{stroke-width:4.5}.demo ol{display:none}
+.cues{color:var(--mute);font-size:.95rem;padding-left:20px}
+.slots{display:flex;gap:8px;margin:14px 0}.slots span{flex:1;text-align:center;border-radius:14px;padding:8px 0;background:var(--soft);font:700 1.4rem "Barlow Condensed",sans-serif;color:var(--mute)}.slots .full{background:var(--acc);color:var(--on)}.slots .cur{box-shadow:inset 0 0 0 2px var(--acc);color:var(--ink)}
+.big{font:700 5rem/1 "Barlow Condensed",sans-serif}body[data-tab=Guide] .row:has(.big){align-items:center}body[data-tab=Guide] .row:has(.big) button{width:68px!important;height:68px;border-radius:50%;font-size:2rem;flex:none}
+body[data-tab=Guide] #view #save{font-size:1.2rem;border-radius:22px}
+.next{color:var(--mute);text-align:center}
+#dock{border:0;border-radius:22px;bottom:96px;box-shadow:0 8px 30px #0007;background:linear-gradient(var(--acc),var(--acc)) left bottom/var(--p,100%) 5px no-repeat var(--card);padding:12px}#dock b{font-size:2.4rem}
+#toast{bottom:100px}body.resting #toast{bottom:190px}body[data-tab=Today] #save{bottom:96px}body.resting[data-tab=Today] #save{bottom:186px}main{padding-bottom:130px}
+.cal span{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;font-size:.85rem;max-width:40px;width:100%;margin:auto}.cal .done{background:var(--acc);color:var(--on);font-weight:700}.cal .rec{box-shadow:0 0 0 2px var(--ink)}.cal .miss{color:#e5675c;box-shadow:inset 0 0 0 1.5px #e5675c}.cal .plan{box-shadow:inset 0 0 0 1.5px var(--acc)}
+svg[role=img] rect{rx:6px}
+#music{padding:10px 14px}#music>summary{gap:12px;list-style:none}#music>summary img{width:44px;height:44px;border-radius:10px}#music>summary span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+#music .art{display:block;width:min(100%,260px);height:auto;aspect-ratio:1;margin:12px auto;border-radius:20px;box-shadow:0 14px 40px #0006}#music .title{font:700 1.7rem "Barlow Condensed",sans-serif;text-align:center}#music .mid{text-align:center;color:var(--mute);display:block}
+.ctl{display:flex;justify-content:center;align-items:center;gap:22px;margin:10px 0}.ctl button{width:56px;height:56px;border-radius:50%;padding:0;font-size:1.3rem}.ctl .main{width:74px;height:74px;background:var(--acc);color:var(--on);font-size:1.8rem}
+.shelf{display:flex;gap:12px;overflow-x:auto;padding:4px 2px}.shelf button{flex:0 0 112px;padding:6px;background:none;font-size:.82rem;text-align:left}.shelf img,.shelf i{display:block;width:100px;height:100px;border-radius:14px;object-fit:cover;background:var(--soft);margin-bottom:6px}.shelf [aria-pressed=true]{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--acc)}
+.moods{display:grid;grid-template-columns:1fr 1fr;gap:8px}.moods button{min-height:68px;text-align:left}nav button svg{color:inherit;width:22px}.demo svg{height:130px}body[data-tab=Guide] #view #save{position:sticky;bottom:96px;z-index:4}body.resting[data-tab=Guide] #view #save{bottom:186px}
 </style>
 <main>
 <h1>Bar &amp; Band log</h1>
@@ -782,6 +823,48 @@ const uxRender=render;render=function(){
  if(same)scrollTo(0,y);
 };
 document.addEventListener("click",e=>{if(e.target.closest("#view button:not(:disabled)"))buzz(12)});
+/* ---- redesign: composition ---- */
+let openCheck=false;
+function v7Home(v){
+ const c=v.querySelector(".hero");if(!c)return;const go=c.querySelector("#save"),week=c.querySelector(".week");
+ const n=weekDays()[WK(Date.now())]?.size||0,goal=target(WK(Date.now())),h=new Date().getHours(),next=nextDay();
+ const t=el("div");t.className="today hero";el("small",(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+" · "+new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}),t);
+ el("b",hurt()?"Rest today":c.querySelector("b").textContent.startsWith("Today’s")?"Done. Good work.":c.querySelector("b").textContent==="Rest day"?"Rest day":block()?DAYS[next][0]:next.slice(3)+" day",t);
+ el("small",P[next].length+" exercises · next: "+next,t);if(go)t.append(go);
+ const pulse=el("div");pulse.className="pulse";const ring=el("div",null,pulse);ring.className="ring";
+ ring.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" stroke-dasharray="327" stroke-dashoffset="${327*(1-Math.min(1,n/goal))}" ${n?"":'style="display:none"'}/></svg><div><b>${n}/${goal}</b>this week</div>`;
+ const side=el("div",null,pulse);side.className="stats";side.style.display="block";el("b","🔥 "+streak(),side);el("span","week streak · best "+bestStreak(),side);pulse.append(week);week.style.gridColumn="1/-1";
+ const sets=[5,4,3,2,1,0].map(i=>sum(logs.filter(l=>WK(l.t)===WK(Date.now())-i).map(l=>Object.values(l.ex).flat().length)));
+ const trend=el("article");el("small","Sets per week, last 6 weeks: "+sets.join(" · "),trend);const sp=el("div",null,trend);sp.className="spark";sets.forEach(x=>el("i",null,sp).style.height=x/Math.max(1,...sets)*100+"%");
+ const st=el("div");st.className="stats";const kg=sorted().find(l=>l.weight);[[logs.length,"workouts"],[records().length,"records"],[kg?kg.weight:"–","kg body weight"]].forEach(([a,b])=>{const s=el("div",null,st);el("b",a,s);el("span",b,s)});
+ const rec=[...v.querySelectorAll(":scope>article")].find(a=>a.textContent.startsWith("Recent records"));
+ const kids=[...v.children],from=kids.findIndex(e=>e.tagName==="H2"&&e.textContent==="Protein today"),to=kids.findIndex((e,i)=>i>from&&e.tagName==="DETAILS");
+ const check=el("details");check.className="ex";check.open=openCheck;check.ontoggle=()=>openCheck=check.open;el("summary","Daily check-in: protein and recovery",check);if(from>=0)check.append(...kids.slice(from,to));
+ const prog=kids.find(e=>e.tagName==="ARTICLE"&&e.textContent.includes("Athletic Build")),list=el("div");list.className="list";list.append(check,...kids.filter(e=>e.tagName==="DETAILS"));
+ v.textContent="";v.append(t,pulse,st,trend);if(rec)v.append(rec);if(prog)v.append(prog);el("h2","Check-in and setup",v);v.append(list);
+}
+function v7Guide(v){
+ const [name,tgt]=P[day][step],done=nums(draft[day+name]),h2=v.querySelector("h2");if(!h2)return;h2.textContent=name.replace(/ \(.*\)/,"");
+ const s=el("div");s.className="slots";const total=Math.max(parseInt(tgt)||3,done.length);for(let i=0;i<total;i++){const x=el("span",done[i]??i+1,s);x.className=i<done.length?"full":i===done.length?"cur":""}
+ h2.after(s);el("small",tgt,h2.nextSibling).remove();el("small","Target "+tgt+(/each/.test(name)?" per side":""),v).className="next";s.after(v.lastChild);
+ const ol=v.querySelector(".demo ol");if(ol){const d=el("details");el("summary","Form cues",d);ol.className="cues";d.append(ol);v.querySelector(".demo").after(d);ol.style.display="block"}
+ const more=el("details");more.className="ex";el("summary","More options",more);
+ const own=[...v.querySelectorAll(":scope>details")].find(d=>d.textContent.startsWith("Set my own"));if(own)more.append(own);
+ [...v.querySelectorAll(":scope>.row,:scope>button")].forEach(e=>{if(/Remove last set|Couldn’t finish/.test(e.textContent))more.append(e)});v.append(more);
+ el("p",step<P[day].length-1?"Up next: "+P[day][step+1][0]:"Last exercise",v).className="next";
+}
+function v7History(v){
+ const cal=[...v.querySelectorAll(":scope>details")].find(d=>d.textContent.includes("calendar"));if(!cal)return;cal.open=uxHistory.cal??true;v.prepend(cal);
+ const grid=[...cal.querySelectorAll("div")].find(d=>d.style.display==="grid");grid.className="cal";
+ grid.querySelectorAll("span").forEach(s=>{const [d,m]=s.textContent.split("\n");if(!m)return;s.textContent=d;s.style.whiteSpace="";s.className={"✓":"done","★":"done rec","✗":"miss","○":"plan"}[m]||"";s.setAttribute("aria-label",d+" "+(s.className||"rest"))});
+ const key=[...cal.querySelectorAll("small")].find(e=>e.textContent.startsWith("✓"));if(key)key.textContent="Filled: done · ringed: record · red: missed · outline: planned";
+}
+function v7Progress(v){
+ const bar=el("div");bar.className="chips";v.prepend(bar);[["Muscles","Sets per muscle"],["Records","Your records"],["Totals","This week"],["Charts","Weekly volume"],["Awards","Achievements"]].forEach(([t,h])=>el("button",t,bar).onclick=()=>[...v.querySelectorAll("h2")].find(e=>e.textContent.startsWith(h))?.scrollIntoView({behavior:"smooth"}));
+}
+const v7Render=render;render=function(){v7Render();const v=$("#view");({Home:v7Home,Guide:v7Guide,History:v7History,Progress:v7Progress})[tab]?.(v);
+ if(hurt()&&tab==="Guide")v.querySelectorAll("details input,details button,details select").forEach(e=>e.disabled=true)};
+const v7Dock=drawDock;drawDock=function(){v7Dock();const k=Object.keys(T).find(x=>T[x].end);if(k)dock.style.setProperty("--p",Math.min(100,left(k)/restMs(k)*100)+"%")};
 applyPlan();render();
 (async()=>{
  const st=$("#status");
