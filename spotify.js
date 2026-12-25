@@ -50,8 +50,10 @@ function tint(url){
  if(url===tintUrl)return;tintUrl=url;box.style.removeProperty("--tint");if(!url)return;
  const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=1;const x=c.getContext("2d");x.drawImage(im,0,0,1,1);const [r,g,b]=x.getImageData(0,0,1,1).data;if(url===tintUrl)box.style.setProperty("--tint",`rgb(${r*.4|0},${g*.4|0},${b*.4|0})`)}catch(e){}};im.src=url;
 }
+let lastTrack="";
 function ctl(p,key,label,fn){const b=el("button",null,p);b.innerHTML=ic(PATH[key]);b.setAttribute("aria-label",label);b.onclick=e=>{e.preventDefault();e.stopPropagation();fn()};return b}
-function draw(){
+function draw(){paintMusic();const id=playing?.item?.id||"";if(id&&id!==lastTrack){lastTrack=id;box.querySelectorAll("img,.title,summary .t").forEach(e=>anim(e,"scale(.92)",320))}}
+function paintMusic(){
  const on=!!ls("sp"),t=playing?.item;
  box.hidden=!(on||tab==="Home"||tab==="Settings"||box.open);document.body.classList.toggle("hasMusic",!box.hidden);
  if(box.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))return;
