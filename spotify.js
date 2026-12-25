@@ -80,7 +80,7 @@ const onSet0=onSet;onSet=function(name,n,done){const pr=onSet0(name,n,done),tota
 const startRest0=startRest;startRest=function(...a){startRest0(...a);setTimeout(()=>stage("rest"),1500)};
 let lastDone=savedCount;setInterval(()=>{if(savedCount!==lastDone){lastDone=savedCount;stage("done")}},1000);
 setInterval(()=>{if(!document.hidden&&ls("sp")&&(box.open||music().auto))refresh()},10000);
-box.ontoggle=()=>{if(box.open)refresh()};
+box.open=!!ls("musicOpen");box.ontoggle=()=>{ls("musicOpen",box.open);if(box.open)refresh()};
 (async()=>{
  const q=new URLSearchParams(location.search),p=ls("pkce");
  if(q.has("code")||q.has("error")){HIST.replaceState(null,"",REDIRECT);connecting=true;draw();
