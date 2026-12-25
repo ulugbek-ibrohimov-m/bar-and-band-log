@@ -6,7 +6,7 @@ const MOODS=["Cold and serious","Emotional but focused","Aggressive training","Q
 const music=()=>ls("music")||{id:"",auto:false,map:{},moods:{}};
 const keep=m=>ls("music",m);
 let renewing=null,playing=null,lists=[],msg="",lastSwitch=0,lastStage="";
-const box=el("details");box.className="ex";$("#view").before(box);
+const box=el("details");box.className="ex";box.id="music";$("#view").before(box);
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 async function connect(){
  const v=b64(crypto.getRandomValues(new Uint8Array(48))),state=b64(crypto.getRandomValues(new Uint8Array(12)));ls("pkce",{v,state});
@@ -44,7 +44,7 @@ function draw(){
  const m=music(),on=!!ls("sp"),t=playing?.item,was=box.querySelector("details")?.open;box.textContent="";
  el("summary","🎵 "+(t?(playing.is_playing?"Playing: ":"Paused: ")+t.name:on?"Spotify: nothing confirmed playing":"Connect Spotify"),box);
  if(msg)el("small",msg,box);
- if(!on){const i=el("input",null,el("label","Spotify Client ID",box));i.value=m.id;i.onchange=()=>{m.id=i.value.trim();keep(m)};el("small","Redirect URI: "+REDIRECT,box);
+ if(!on){const i=el("input",null,el("label","Spotify Client ID",box));i.value=m.id;i.onchange=()=>{m.id=i.value.trim();keep(m)};el("small","Redirect URI: "+REDIRECT,box);el("small","Needs Spotify Premium. Sign-in happens on Spotify’s own page.",box);
   el("button","Connect Spotify",box).onclick=()=>{m.id=i.value.trim();keep(m);/^[a-f0-9]{32}$/i.test(m.id)&&navigator.onLine?connect():toast("Needs internet and a 32-character Client ID")};return}
  if(t){const r=el("div",null,box);r.className="row";const art=t.album?.images?.at(-1)?.url;if(art){const im=el("img",null,r);im.src=art;im.alt="Album cover";im.width=im.height=64}
   el("div",t.name+" · "+(t.artists||[]).map(a=>a.name).join(", ")+" · "+(t.album?.name||""),r);open_(box,"Open song in Spotify",t.external_urls.spotify)}
@@ -68,7 +68,7 @@ const render0=render;render=function(){render0();draw()};
 const onSet0=onSet;onSet=function(name,n,done){const pr=onSet0(name,n,done),total=sum(all().map(k=>nums(draft[day+k]).length));
  stage(step===P[day].length-1?"final":!total?"warm":done.length===2?"hard":"strength");return pr};
 const startRest0=startRest;startRest=function(...a){startRest0(...a);setTimeout(()=>stage("rest"),1500)};
-let lastDone=summary;setInterval(()=>{if(summary!==lastDone){lastDone=summary;stage("done")}},1000);
+let lastDone=savedCount;setInterval(()=>{if(savedCount!==lastDone){lastDone=savedCount;stage("done")}},1000);
 setInterval(()=>{if(!document.hidden&&ls("sp")&&(box.open||music().auto))refresh()},10000);
 box.ontoggle=()=>{if(box.open)refresh()};
 (async()=>{
