@@ -87,7 +87,7 @@ body[data-tab=Today] #save{position:sticky;z-index:4;box-shadow:0 4px 16px #0006
 #win span{font-size:4rem;animation:pop .6s}
 #music img{width:72px;height:72px;border-radius:10px}
 #music>.row button{font-size:1.3rem}
-body.resting main{padding-bottom:190px}
+body.resting:not([data-tab=Guide]) main{padding-bottom:190px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 :root,:root:not([data-theme=light]),:root[data-theme=dark]{--bg:#f3f2ec;--card:#fff;--ink:#15171a;--mute:#666b73;--line:#e4e2da;--acc:#4a6b00;--on:#fff;--soft:#eceae2}
 @media(prefers-color-scheme:dark){:root,:root:not([data-theme=light]){--bg:#0c0e11;--card:#171a1f;--ink:#f4f5f0;--mute:#9298a1;--line:#252a31;--acc:#c6f24e;--on:#12160a;--soft:#20242b}}
@@ -175,7 +175,6 @@ svg[role=img] rect{rx:6px}
 nav button svg{color:inherit;width:22px}
 .demo svg{height:130px}
 body[data-tab=Guide] #view #save{position:sticky;bottom:96px;z-index:4}
-body.resting[data-tab=Guide] #view #save{bottom:186px}
 main{display:flex;flex-direction:column;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 main>*{min-width:0}
 nav{left:0;right:0;bottom:0;max-width:none;border-radius:0;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -1px 0 var(--line)}
@@ -342,9 +341,6 @@ function home(v){
  a.forEach(x=>{const d=el("div",null,bars);d.style.height=x/top*100+"%";d.title=x+" sets"});
  el("small",a.join("   |   "),v);
  recovery(v);
- settings(v);
- editor(v);
- planCard(v);
 }
 const nextDay=()=>{const l=sorted()[0],k=Object.keys(P);return k[l?(k.indexOf(l.day)+1)%k.length:0]};
 function planCard(v){
@@ -403,11 +399,11 @@ function guide(v){
  const nk="n:"+k+done.length;n=+draft[nk]||n;const r=el("div",null,v);r.className="row";
  const minus=el("button","−",r),out=el("div",n,r),plus=el("button","+",r);out.className="big";out.style.flex=1;
  minus.style.width=plus.style.width="30%";
- const keepN=()=>{out.textContent=n;draft[nk]=n;saveDraft()};minus.onclick=()=>{n=Math.max(1,n-1);keepN()};plus.onclick=()=>{n++;keepN()};
+ const keepN=()=>{out.textContent=n;draft[nk]=n;saveDraft()};minus.onclick=()=>{n=Math.max(1,n-1);keepN()};plus.onclick=()=>{n=Math.min(maxOf(name),n+1);keepN()};
  const u=el("div",null,v);u.className="row";
- [["Remove last set",done.slice(0,-1)],["Reset exercise",[]]].forEach(([t,a])=>{const b=el("button",t,u);b.disabled=!done.length;b.onclick=()=>{stopRest(name);draft[k]=a.join(" ");ls("draft",draft);render()}});
+ [["Remove last set",done.slice(0,-1)],["Reset exercise",[]]].forEach(([t,a])=>{const b=el("button",t,u);b.disabled=!done.length;b.onclick=()=>{stopRest(name);if(oneSide(name)){const [L,R]=sides(k),cut=x=>a.length?x.slice(0,-1):[];setSides(k,cut(L),cut(R))}else draft[k]=a.join(" ");sel=null;ls("draft",draft);render()}});
  const lr=oneSide(name)?["Left","Right"].map(x=>{const i=el("input",null,el("label",x+" side",v));i.type="number";i.value=draft[nk+x]||n;i.oninput=()=>{draft[nk+x]=i.value;saveDraft()};return i}):null;
- if(lr){r.style.display="none";u.style.display="none";chips.querySelectorAll("button").forEach((b,i)=>{const [L,R]=sides(k);if(L[i]!=null)b.textContent="✓ "+(i+1)+": L "+L[i]+" / R "+R[i];});}
+ if(lr){r.style.display="none";chips.querySelectorAll("button").forEach((b,i)=>{const [L,R]=sides(k);if(L[i]!=null)b.textContent="✓ "+(i+1)+": L "+L[i]+" / R "+R[i];});}
  const add=el("button","Log this set",v);add.id="save";add.style.minHeight="64px";
  rest(v,name);
  add.onclick=()=>{if(hurt()||Date.now()-lastLog<800)return;lastLog=Date.now();if(lr){const a=lr.map(i=>Math.round(+i.value));if(!a.every(x=>x>0&&x<=maxOf(name)))return toast("Enter both sides");const [L,R]=sides(k);n=Math.min(...a);startClock();const pr_=onSet(name,n,done);setSides(k,[...L,a[0]],[...R,a[1]]);render();startRest(name);if(pr_)pop();return}startClock();sel=null;const isPr=onSet(name,n,done);draft[k]=[...done,n].join(" ");ls("draft",draft);render();toast("Set logged. Rest now.");startRest(name);if(isPr)pop()};
@@ -897,7 +893,7 @@ function muscles(v){
  ["Side delts","Lats","Biceps","Triceps","Forearms","Rear delts","Upper back","Chest","Legs"].forEach(m=>{const hit=logs.filter(l=>Object.keys(l.ex).some(n=>PR[n]?.m.includes(m))),cnt=w=>sum(hit.filter(l=>WK(l.t)===w).map(l=>sum(Object.entries(l.ex).filter(([n])=>PR[n]?.m.includes(m)).map(e=>e[1].length))));
   el("div",m+": "+cnt(WK(Date.now()))+" this week, "+cnt(WK(Date.now())-1)+" last"+(hit.length?", last trained "+new Date(Math.max(...hit.map(l=>l.t))).toLocaleDateString():""),v)});
 }
-const home0=home;home=function(v){blockCard(v);home0(v);gearCard(v)};
+const home0=home;home=function(v){blockCard(v);home0(v)};
 const progress0=progress;progress=function(v){muscles(v);progress0(v)};
 /* ---- interface layer ---- */
 const ICON={Home:"M3 11l9-8 9 8M5 10v11h14V10",Guide:"M7 4l12 8-12 8z",Today:"M4 20h4L20 8l-4-4L4 16zM14 6l4 4",History:"M4 6h16v15H4zM4 10h16M9 3v5M15 3v5",Progress:"M4 20V10M10 20V4M16 20v-7M22 20H2"};
@@ -975,19 +971,17 @@ function v7Home(v){
  const pulse=el("div");pulse.className="pulse";const ring=el("div",null,pulse);ring.className="ring";
  ring.innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" stroke-dasharray="327" stroke-dashoffset="${327*(1-Math.min(1,n/goal))}" ${n?"":'style="display:none"'}/></svg><div><b>${n}/${goal}</b>this week</div>`;
  const side=el("div",null,pulse);side.className="stats";side.style.display="block";el("b",""+streak(),side);el("span","week streak · best "+bestStreak(),side);pulse.append(week);week.style.gridColumn="1/-1";
- const sets=[5,4,3,2,1,0].map(i=>sum(logs.filter(l=>WK(l.t)===WK(Date.now())-i).map(l=>Object.values(l.ex).flat().length)));
- const trend=el("article");el("small","Sets per week, last 6 weeks: "+sets.join(" · "),trend);const sp=el("div",null,trend);sp.className="spark";sets.forEach(x=>el("i",null,sp).style.height=x/Math.max(1,...sets)*100+"%");
- const st=el("div");st.className="stats";const kg=sorted().find(l=>l.weight);[[logs.length,"workouts"],[records().length,"records"],[kg?kg.weight:"–","kg body weight"]].forEach(([a,b])=>{const s=el("div",null,st);el("b",a,s);el("span",b,s)});
  const rec=[...v.querySelectorAll(":scope>article")].find(a=>a.textContent.startsWith("Recent records"));
  const kids=[...v.children],from=kids.findIndex(e=>e.tagName==="H2"&&e.textContent==="Protein today"),to=kids.findIndex((e,i)=>i>from&&e.tagName==="DETAILS");
- const check=el("details");check.className="ex";check.open=openCheck;check.ontoggle=()=>openCheck=check.open;el("summary","Daily check-in: protein and recovery",check);if(from>=0)check.append(...kids.slice(from,to));
+ const check=el("details");check.className="ex";check.open=openCheck;check.ontoggle=()=>openCheck=check.open;el("summary","Daily check-in: protein and recovery",check);if(from>=0)check.append(...kids.slice(from,to<0?undefined:to));
  const prog=kids.find(e=>e.tagName==="ARTICLE"&&e.textContent.includes("Athletic Build")),list=el("div");list.className="list";list.append(check);
- v.textContent="";v.append(t,pulse);if(rec)v.append(rec);if(prog)v.append(prog);el("h2","Check-in",v);v.append(list);
+ const intro=kids.find(e=>e.tagName==="ARTICLE"&&e.querySelector("h2")?.textContent==="How to use this");
+ v.textContent="";v.append(t);if(intro)v.append(intro);v.append(pulse);if(rec)v.append(rec);if(prog)v.append(prog);el("h2","Check-in",v);v.append(list);
 }
 function v7Guide(v){
  const [name,tgt]=P[day][step],done=nums(draft[day+name]),h2=v.querySelector("h2");if(!h2)return;h2.textContent=name.replace(/ \(.*\)/,"");
  const s=el("div");s.className="slots";const total=Math.max(parseInt(tgt)||3,done.length);for(let i=0;i<total;i++){const x=el("span",done[i]??i+1,s);x.className=i<done.length?"full":i===done.length?"cur":""}
- h2.after(s);el("small",tgt,h2.nextSibling).remove();el("small","Target "+tgt+(/each/.test(name)?" per side":""),v).className="next";s.after(v.lastChild);
+ h2.after(s);el("small","Target "+tgt+(/each/.test(name)?" per side":""),v).className="next";s.after(v.lastChild);
  const ol=v.querySelector(".demo ol");if(ol){const d=el("details");el("summary","Form cues",d);ol.className="cues";d.append(ol);v.querySelector(".demo").after(d);ol.style.display="block"}
  const demo_=v.querySelector(".demo");if(demo_){const st_=el("div");st_.className="stage";demo_.before(st_);const side_=el("div");st_.append(demo_,side_);let e=st_.nextSibling;while(e&&!e.querySelector?.(".big")&&!e.classList?.contains("row")){const nx=e.nextSibling;if(e.tagName!=="P"||!/No sets yet/.test(e.textContent))side_.append(e);else e.remove();e=nx}}
  const more=el("details");more.className="ex";el("summary","More options",more);
@@ -1069,8 +1063,10 @@ progress=function(v){
 };
 /* ---- settings, programme editing, history, measurements ---- */
 const theme=()=>ls("theme")||"dark";
-const setTheme=()=>theme()==="system"?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=theme();
-setTheme();
+const darkQ=matchMedia("(prefers-color-scheme: dark)");
+const setTheme=()=>{theme()==="system"?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=theme();
+ const dark=theme()==="dark"||(theme()==="system"&&darkQ.matches);$('meta[name="theme-color"]').content=dark?"#0c0e11":"#f3f2ec"};
+setTheme();darkQ.addEventListener("change",setTheme);
 const gear_=el("button","⚙",document.body);gear_.id="gear";gear_.setAttribute("aria-label","Settings");gear_.onclick=()=>{tab="Settings";saveUi();render();scrollTo(0,0)};
 if(ui.tab==="Settings")tab=ui.tab;
 function targetsEditor(v){
@@ -1102,10 +1098,11 @@ function measures(v,since){
   if(!ls("measure",[...rest_,{...old,...m}]))return toast("Storage failed");document.activeElement.blur();render();toast("Saved")};
  F.forEach(([k,t])=>{const pts=list.filter(o=>o.t>=since&&o[k]).map(o=>[short(o.t),o[k]]);if(pts.length)line_(v,t,pts," cm")});if(!list.length)el("small","Not recorded yet.",v);
 }
-let picked="",query="";
+let picked="",pickedMonth,query="";
 const v10Render=render;render=function(){v10Render();const v=$("#view");
  if(tab==="Guide"){const n=P[day][step][0];el("button","Exercise history",v).onclick=()=>detail(n)}
  if(tab==="History"){
+  if(pickedMonth!==month){picked="";pickedMonth=month}
   [...v.querySelectorAll(":scope>details")].find(d=>d.textContent.includes("Backup"))?.remove();
   const cal=v.querySelector(".cal");if(cal){const out=el("div");cal.after(out);
    const show=n=>{out.textContent="";const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+month);d.setDate(n);const hit=logs.filter(l=>new Date(l.t).toDateString()===d.toDateString());

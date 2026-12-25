@@ -18,11 +18,11 @@ async function token(body){
  if(!r.ok){if(j.error==="invalid_grant"){const m="Spotify session expired. Connect again.";disconnect(m);throw new Error(m)}throw new Error(j.error_description||j.error)}
  const sp={at:j.access_token,rt:j.refresh_token||ls("sp")?.rt,exp:Date.now()+(j.expires_in-60)*1000};ls("sp",sp);return sp;
 }
-async function api(path,method="GET",body){
+async function api(path,method="GET",body,retried){
  let sp=ls("sp");if(!sp)throw new Error("Not connected");
  if(Date.now()>sp.exp)sp=await (renewing=renewing||token({grant_type:"refresh_token",refresh_token:sp.rt}).finally(()=>renewing=null));
- const r=await fetch("https://api.spotify.com/v1/"+path,{method,headers:{Authorization:"Bearer "+sp.at},body:body&&JSON.stringify(body)});
- if(r.status===401){ls("sp",{...sp,exp:0});throw new Error("Session refreshed, tap again")}
+ const r=await fetch("https://api.spotify.com/v1/"+path,{method,headers:{Authorization:"Bearer "+sp.at,...(body&&{"Content-Type":"application/json"})},body:body&&JSON.stringify(body)});
+ if(r.status===401){if(retried)throw new Error("Spotify sign-in expired. Disconnect and connect again.");const now=ls("sp");if(now?.at===sp.at)ls("sp",{...now,exp:0});return api(path,method,body,true)}
  if(r.status===404)throw new Error("No active device. Open Spotify, play something, then come back.");
  if(r.status===403)throw new Error("Spotify refused: check Premium and that your account is allowed in the dashboard.");
  if(r.status===429)throw new Error("Too many requests. Wait a minute.");
@@ -53,12 +53,16 @@ function tint(url){
 let lastTrack="";
 function ctl(p,key,label,fn){const b=el("button",null,p);b.innerHTML=ic(PATH[key]);b.setAttribute("aria-label",label);b.onclick=e=>{e.preventDefault();e.stopPropagation();fn()};return b}
 function draw(){paintMusic();const id=playing?.item?.id||"";if(id&&id!==lastTrack){lastTrack=id;box.querySelectorAll("img,.title,summary .t").forEach(e=>anim(e,"scale(.92)",320))}}
+let painted="";
 function paintMusic(){
  const on=!!ls("sp"),t=playing?.item;
  box.hidden=!(on||tab==="Home"||tab==="Settings"||box.open);document.body.classList.toggle("hasMusic",!box.hidden);
  if(box.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))return;
  if(playing&&playing!==shown){shown=playing;seenAt=Date.now()}
- const m=music(),open=[...box.querySelectorAll("details")].map(d=>d.open),x=box.querySelector(".shelf")?.scrollLeft||0,y=box.scrollTop;box.textContent="";
+ const m=music(),her=!!cfg().her,dv=playing?.device;
+ const sig=JSON.stringify([on,t?.id||t?.uri,playing?.is_playing,dv?.id,dv?.name,dv?.volume_percent,dv?.supports_volume,box.open,connecting,msg,mood,volOpen,lists.map(l=>l.uri),m,her,navigator.onLine]);
+ if(sig===painted)return tick();painted=sig;
+ const wasOpen=c=>!!box.querySelector("details."+c)?.open,open=[wasOpen("moodbox"),wasOpen("autobox")],x=box.querySelector(".shelf")?.scrollLeft||0,y=box.scrollTop;box.textContent="";
  tint(t?.album?.images?.at(-1)?.url);
  const toggle=()=>cmd(playing?.is_playing?"pause":"play","PUT"),pl=playing?.is_playing?"Pause":"Play",pk=playing?.is_playing?"pause":"play";
  const s=el("summary",null,box);if(t)art(s,t.album?.images?.at(-1)?.url);const tx=el("span",connecting?"Connecting…":t?t.name:on?"Nothing playing":"Connect Spotify",s);tx.className="t";if(t)el("small",(t.artists||[]).map(a=>a.name).join(", "),tx);
@@ -78,10 +82,12 @@ function paintMusic(){
  el("h2","Playlists",box);const shelf=el("div",null,box);shelf.className="shelf";
  lists.forEach(l=>{const b=el("button",null,shelf);art(b,l.images?.[0]?.url);el("span",l.name,b);b.setAttribute("aria-pressed",m.fav===l.uri);b.onclick=()=>{m.fav=l.uri;keep(m);draw()}});shelf.scrollLeft=x;
  if(m.fav){el("button","▶ Start workout playlist",box).onclick=()=>playList(m.fav);open_(box,"Open playlist in Spotify",link(m.fav))}
- const md=el("details",null,box);md.open=!!open[0];el("summary","Her Mode moods",md);const g=el("div",null,md);g.className="moods";
+ if(her){
+ const md=el("details",null,box);md.className="moodbox";md.open=open[0];el("summary","Her Mode moods",md);const g=el("div",null,md);g.className="moods";
  MOODS.forEach(n=>{const b=el("button",n,g);b.setAttribute("aria-pressed",mood===n);b.onclick=()=>{mood=n;draw()}});
  if(mood){pickList(md,"Playlist for “"+mood+"”",m.moods[mood],v=>{m.moods[mood]=v;keep(m);draw()});if(m.moods[mood])el("button","▶ Play "+mood,md).onclick=()=>playList(m.moods[mood])}
- const d=el("details",null,box);d.open=!!open[1];el("summary","Automatic switching",d);
+ }
+ const d=el("details",null,box);d.className="autobox";d.open=open[1];el("summary","Automatic switching",d);
  const l=el("label",null,d),ck=el("input",null,l);ck.type="checkbox";ck.style.width="auto";ck.checked=m.auto;l.append(" Switch by workout stage while music plays");ck.onchange=()=>{m.auto=ck.checked;keep(m)};
  for(const k in STAGES)pickList(d,STAGES[k],m.map[k],v=>{m.map[k]=v;keep(m)});
  el("button","↻ Refresh",box).onclick=refresh;el("button","Disconnect Spotify",box).onclick=()=>disconnect("Disconnected.");tick();box.scrollTop=y;

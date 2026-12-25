@@ -8,5 +8,3 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("service-worker
  if(reg.waiting)offer(reg.waiting);
  reg.onupdatefound=()=>{const w=reg.installing;w.onstatechange=()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)offer(w)}};
 });
-/* an earlier app version kept workouts in IndexedDB: copy them only if this one has none */
-(async()=>{try{if(window.claude||ls("logs")||!(await indexedDB.databases()).some(d=>d.name==="barband"))return;const old=await store();if(old?.length&&ls("logs",old)){logs=old;canon();render()}}catch(e){}})();
