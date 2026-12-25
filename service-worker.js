@@ -1,4 +1,4 @@
-const VERSION="bb-v4"; /* raise this number every time you upload changed files */
+const VERSION="bb-v5"; /* raise this number every time you upload changed files */
 const SHELL=["./","index.html","manifest.json","pwa.js","spotify.js","icons/192.png","icons/512.png","icons/maskable.png"];
 self.oninstall=e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))));
 self.onactivate=e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("bb-")&&n!==VERSION&&n!=="bb-fonts").map(n=>caches.delete(n)))));
